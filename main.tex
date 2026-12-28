@@ -1,0 +1,981 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[textwidth=6.15in,top=1.04in,bottom=1.03in,headheight=14pt,
+            headsep=17pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,enumitem}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A three-eighths lower bound for monotone graph properties},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdfsubject={Deterministic decision-tree complexity of graph properties, v1.0.0},
+  pdfkeywords={graph evasiveness, query complexity, monotone properties, orbit complexes},
+  bookmarksnumbered=true, pdfdisplaydoctitle=true,
+  allbordercolors={0 0 0}
+}
+\urlstyle{same}
+\setlist[enumerate]{leftmargin=*,label=\textup{(\roman*)},itemsep=3pt,topsep=5pt}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{14pt plus 3pt minus 3pt}
+\setlength{\abovecaptionskip}{6pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\J}{\mathcal J}
+\newcommand{\A}{\mathcal A}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\makeatletter
+\def\ps@paper{%
+  \def\@oddhead{\small\scshape Deterministic queries for monotone graph properties%
+                \hfil\normalfont\small\thepage}%
+  \let\@evenhead\@oddhead
+  \let\@oddfoot\@empty\let\@evenfoot\@empty}
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}
+    \vspace{1.1em}
+    {\large\@author\par}
+    \vspace{.5em}
+    {\normalsize\@date\par}
+  \end{center}\vspace{.3em}}
+\makeatother
+\pagestyle{paper}
+\title{A three-eighths lower bound\\for monotone graph properties}
+\author{Peiwei Wu and Qian Peng\thanks{Corresponding author.
+  \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}}}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent How many adjacencies must a deterministic algorithm inspect to decide a
+nonconstant monotone graph property? For every \(n\ge 8\), let \(q\) be the
+largest prime power at most \(n/4\). We prove a worst-case lower bound of
+\(6q^2+q-1\) queries. This gives \(3n^2/8-O(n^{1.525})\) uniformly over
+all such properties, raising the general leading coefficient from \(1/3\)
+to \(3/8\). Four equal blocks supply \(6q^2\) potential queries between
+blocks. To handle the remaining vertices, we exchange them with part of
+a block and compare thirteen restrictions. An exhaustive calculation
+forces a nonzero alternating sum on at least one restriction. A minimal
+choice of free attachments then recovers the queries lost inside the
+blocks. The finite calculation is reproducible with a standalone Python
+program.
+\end{abstract}
+
+\section{The deterministic bound}\label{sec:intro}
+A graph on \([n]=\{1,\ldots,n\}\) is a subset of \(\binom{[n]}2\).
+A \emph{graph property} is a Boolean function \(f\) on these subsets
+invariant under every permutation of the vertices. A deterministic
+decision tree asks whether a specified unordered pair is an edge, choosing
+each query from the answers so far. Write \(D(f)\) for the minimum, over
+trees deciding \(f\), of the maximum number of queries on an input. We
+take \(f\) to be increasing under edge addition. Complementing the output
+of a decreasing property preserves its depth.
+
+\begin{theorem}\label{thm:main}
+Let \(n\ge 8\) and let \(q=\max\{p^a:4p^a\le n,\ p\text{ prime},\
+a\in\mathbb Z_{\ge 1}\}\). Every nonconstant monotone graph property
+on \(n\) vertices satisfies
+\begin{equation}\label{eq:bound}
+                       D(f)\ \ge\ 6q^2+q-1 .
+\end{equation}
+In particular, uniformly over these properties,
+\[
+ D(f)\ \ge\ \frac38 n^2-O(n^{1.525})
+       \ =\ \bigl(\tfrac34-o(1)\bigr)\binom n2 .
+\]
+\end{theorem}
+
+The Aanderaa--Karp--Rosenberg conjecture asks whether every such
+property is \emph{evasive}, meaning \(D(f)=\binom n2\). It remains open.
+Even for \(n=4q\), the gap between \eqref{eq:bound} and full depth is
+\((q-1)(2q-1)\). Kahn, Saks and Sturtevant~\cite{KSS} proved full depth
+at prime-power orders and at six, covering in particular all nontrivial
+orders below eight.
+
+\paragraph{Earlier bounds.}
+Rivest and Vuillemin~\cite{RV} proved a quadratic lower bound.
+Scheidweiler and Triesch~\cite{ST} obtained \(n^2/3-o(n^2)\) in 2013.
+Theorem~\ref{thm:main} increases the leading coefficient by \(1/24\).
+The improvement is asymptotic and uniform, even when the property
+changes with \(n\). Stronger bounds can apply at individual orders.
+
+\paragraph{The four-clique branch.}
+For \(n=4q\), Vipul Naik~\cite[\S\S\,5.3--5.5]{Naik} gives the
+conditional count \(6q^2=3n^2/8\) when the restriction with four clique
+interiors changes value. In that branch, the disjoint union \(4K_q\)
+is rejected and the complete graph is accepted. Naik also identifies
+the other branch. For instance, the property of having no isolated
+vertex already accepts \(4K_q\). We vary the common interior through
+a sequence of circulants to find a nonconstant restriction in this case
+as well. A preliminary sequence of \(q-1\) queries strengthens the bound
+in both branches.
+
+\paragraph{Vertices outside the four blocks.}
+An extra vertex can destroy a useful restriction. For connectivity,
+fixing that vertex isolated forces rejection and fixing it universal
+forces acceptance. We allow each extra vertex to see selected blocks.
+Exchanging the extra vertices with part of a block gives comparisons
+between the resulting graphs. Section~\ref{sec:finite} uses these
+comparisons to find a restriction with a nonzero orbit sum. Sometimes
+the restriction trades all pairs between two blocks for the two block
+interiors, losing \(q\) queries. Section~\ref{sec:realise} shows how the
+attachments and the preliminary queries recover these pairs.
+
+\paragraph{Scope of the comparison.}
+For related block actions see Wu and Peng~\cite{WP} and the multiplier
+on return to a block in Dugongue~\cite{Dugongue}. In a different query
+model, Sun and Wang~\cite{SW} prove the bounded-error \emph{randomized}
+lower bound \(R(f)=\Omega(n^{3/2})\). Our bound concerns deterministic
+worst-case depth \(D(f)\). We use no result from \arxiv{2612.06110}
+or from the other recent notes cited for comparison. The exact bound
+\eqref{eq:bound} has supporting proofs in Appendices~\ref{app:orbit}--\ref{app:coverage}.
+The quantitative error term uses the published prime-gap theorem
+of Baker, Harman and Pintz~\cite{BHP}.
+
+\section{Restrictions and orbit sums}\label{sec:orbit}
+Fix answers on some pairs. Let \(Y\) be the set fixed present, \(W\)
+the set left free and all remaining pairs fixed absent. A tree for \(f\)
+decides the restriction by supplying fixed answers without querying them.
+A lower bound on the restricted depth therefore applies to \(D(f)\).
+
+\begin{lemma}[Orbit test]\label{lem:orbit}
+Suppose \(W\ne\varnothing\). Let a group \(H\) of vertex permutations
+preserve the fixed answers and have a normal \(p\)-subgroup with cyclic
+quotient for some prime \(p\). Write \(O_1,\ldots,O_d\) for its orbits
+on \(W\). If
+\begin{equation}\label{eq:orbit}
+    \sum_{I\subseteq[d]}(-1)^{|I|}
+       f\left(Y\cup\bigcup_{i\in I} O_i\right)\ne 0 ,
+\end{equation}
+then the restriction has deterministic depth \(|W|\).
+\end{lemma}
+
+\begin{proof}
+This is the orbit-complex argument of the Kahn--Saks--Sturtevant
+method~\cite{KSS}. We give the decision-tree step for an arbitrary
+free set, following Miller~\cite[Theorem~2.1]{Miller}. Since \(d>0\),
+a constant restriction has zero sum. For a nonconstant restriction the
+rejection family
+\[
+               K=\{S\subseteq W:f(Y\cup S)=0\}
+\]
+is a simplicial complex by monotonicity. Suppose the restricted depth
+were less than \(|W|\). Remove repeated queries along paths and extend
+each leaf by fresh queries, retaining its output, until all paths have
+length \(|W|-1\). Each rejecting leaf now pairs two faces of \(K\)
+differing in the unique unqueried pair.
+
+Order the leaves with the present child on the right and process
+rejecting leaves from right to left. For a leaf with faces \(a\subset b\),
+any other strict coface of \(a\) in \(K\) reaches a different leaf.
+At the first divergence its answer is present where \(a\)'s answer is
+absent. Its leaf lies to the right and has already been removed. Thus
+\(b\) is the only remaining strict coface of \(a\), and deleting \(a,b\)
+is an elementary collapse. Stop before the last pair, which consists
+of the empty face and a singleton. This collapses \(K\) to a point.
+
+The group acts on \(K\). The orbit complex \(K_H\) has as faces the sets
+\(I\subseteq[d]\) for which \(\bigcup_{i\in I}O_i\) lies in \(K\).
+An orbit absent from all faces contributes no vertex. By Miller's
+2013 theorem~\cite[Theorem~4.11]{Miller}, \(\chi(K_H)=1\) over the
+integers. Neither faithfulness nor transitivity is needed.
+Appendix~\ref{app:orbit} proves this assertion directly. The alternating
+sum for \(1-f\), including the empty face, is consequently
+\(1-\chi(K_H)=0\). Adding the sums for \(f\) and \(1-f\) gives
+\((1-1)^d=0\), contradicting \eqref{eq:orbit}.
+\end{proof}
+
+The sign in \eqref{eq:orbit} counts selected \emph{orbits}. The depth
+conclusion counts individual pairs, whatever the orbit sizes.
+
+\paragraph{Charging a query prefix.}
+Work with trees that never repeat a query on a path. Suppose the first
+\(b\) answers agree with the fixed answers of a relabelled restriction
+satisfying \eqref{eq:orbit}, with every query outside \(W\). Every input
+to the restriction reaches the same node after these \(b\) queries.
+The continuation must decide the entire restriction, giving depth at
+least \(b+|W|\). To force such a prefix it suffices to exhibit a
+compatible nonconstant restriction at each step. This prevents an early
+leaf. The relabelling may change from one step to the next.
+
+\paragraph{Reducing the order.}
+We use the one-vertex reduction of Korneffel~\cite[\S\,2.1.3]{Korneffel}.
+If an accepted graph has an isolated vertex, fix that vertex isolated.
+The empty graph is rejected, whereas a clique on the remaining vertices
+is accepted by monotonicity. If a rejected graph has a universal vertex,
+fix it universal. The star is rejected and the complete graph is accepted.
+Either reduction gives a nonconstant increasing graph property on one
+fewer vertex with full symmetry on the remaining vertices.
+
+Keep \(q\) fixed at its value for the original \(n\). First assume
+\(4q\le n\le5q\). Repeat the reduction until the order is \(4q\) or it
+stops at \(m=4q+t\), with \(1\le t\le n-4q\le q\), and
+\begin{equation}\label{eq:guards}
+  \text{an isolated vertex forces }0,\qquad
+  \text{a universal vertex forces }1 .
+\end{equation}
+Write \(f\) also for the reduced property. The lower bounds transfer
+back through every reduction. Section~\ref{sec:orders} treats the
+orders outside the interval.
+
+\section{Equal blocks and the forced cut}\label{sec:blocks}
+We need two constructions. The first places an adaptive sequence of
+queries inside prescribed blocks. The second changes the interiors of
+several blocks while retaining a comparison by graph inclusion.
+
+\paragraph{Packing the query graph.}
+Form the graph whose edges are the queried pairs, irrespective of their
+answers. If it has at most \(q-1\) edges, its nontrivial components fit
+intact into two blocks of capacity \(q\). Indeed, each component of size
+\(x\) has at least \(x-1\) edges, so \(x\le q\). Place the nontrivial
+components in decreasing order of size in the first block that fits.
+If a component of size \(x\) fails, both loads are at least \(q+1-x\).
+Each previously placed component has at least \(x\) vertices and hence
+at least \((x-1)/x\) edges per vertex. Counting the failed component
+as well gives at least
+\[
+ (x-1)\left(1+\frac{2(q+1-x)}x\right)
+   =q+\frac{(x-2)(q-x+1)}x\ \ge\ q
+\]
+edges, a contradiction since \(2\le x\le q\).
+
+\paragraph{Switching the interiors.}
+On \(\Z/q\Z\) let \(B_j\) join vertices at cyclic distances
+\(1,\ldots,j\), with \(0\le j\le r=\floor{q/2}\). Thus \(B_0\) is empty
+and \(B_r=K_q\). Write \(kB\) for \(k\) disjoint copies of \(B\) and
+\(X_k\) for the set of all pairs between different copies. For \(k=3,4\)
+and \(1\le j\le r\) we have a spanning embedding
+\begin{equation}\label{eq:switch}
+                 kB_j\ \hookrightarrow\ kB_{j-1}\cup X_k .
+\end{equation}
+The new distance layer has maximum degree two, or one for the antipodal
+matching. Colour just this layer properly with at most three colours
+in \(\Z/k\Z\), and denote the colouring by \(c\). The map
+\[
+                    (i,u)\longmapsto(i+c(u),u)
+\]
+is a permutation, since it translates block indices separately at every
+coordinate \(u\). Every new edge goes between blocks. Old edges that
+stay internal keep their distance. Any outside vertex joined to the
+whole core, or to none of it, can remain fixed.
+
+\subsection{The stopping order \texorpdfstring{\(4q\)}{4q}}\label{sec:equal}
+We claim that some common interior \(B=B_j\) satisfies
+\[
+                  f(4B)=0,\qquad f(4B\cup X_4)=1 .
+\]
+If \(4K_q\) is rejected, take \(B=K_q\). Otherwise let \(j\) be the
+first index for which \(4B_j\) is accepted. Since \(f(\varnothing)=0\),
+we have \(j\ge1\). Use \(B=B_{j-1}\) and apply \eqref{eq:switch}.
+
+Fix the interiors to \(4B\) and leave \(X_4\) free. The four independent
+cyclic translations form a group of prime-power order \(q^4\). Its
+orbits on \(X_4\) are the six block pairs. The orbit table is a
+nonconstant increasing graph property on four vertices, since all
+interiors agree and any permutation of the blocks preserves them.
+
+\paragraph{The four-vertex sum.}
+Consider the rejection downset of this table. Its alternating sum,
+including the empty graph, is \(1-a-b\) modulo three, where \(a,b\)
+indicate membership of the triangle with an isolate and the three-edge
+star, respectively. Each has four labelled copies. Every other nonempty
+proper type has multiplicity divisible by three, and the complete graph
+is accepted. If the sum vanished, exactly one of these two types would
+belong to the downset. All single edges and all two-edge paths would
+then belong. The only optional types left are the two-edge matching,
+the four-vertex path and the four-cycle. Indeed, every other type with
+at least four edges contains both a triangle and a star. With indicators
+\(u,v,w\) for the three optional types, the sum would be
+\[
+                1-6+12-4+3u-12v+3w=3+3u-12v+3w .
+\]
+This is positive for \(v=0\) and negative for \(v=1\).
+The acceptance sum is its negative, so Lemma~\ref{lem:orbit} applies.
+
+\paragraph{The first \texorpdfstring{\(q-1\)}{q minus one} queries.}
+Maintain an ordered list for each component of the query graph, starting
+with singletons. When a query joins components, concatenate their lists.
+Answer the query by adjacency in \(B\) at the positions of its endpoints
+in their current list, numbered from zero. Concatenating lists translates
+old positions and preserves all earlier answers. At every prefix of
+length at most \(q-1\), the packing argument puts the nontrivial lists
+in two blocks. Lay them consecutively in each block and fill unused
+positions in all four blocks with untouched vertices. This relabelling
+makes every query internal and consistent with \(4B\). The still free
+set \(X_4\) has \(6q^2\) pairs. Charging the prefix as in
+Section~\ref{sec:orbit} gives \(D(f)\ge 6q^2+q-1\).
+
+\subsection{A forced complete bipartite graph}\label{sec:cut}
+Suppose the reduction stops with \(m=4q+t\), \(1\le t\le q\), and
+\emph{both} implications in \eqref{eq:guards}. For this reduced property
+we will prove the stronger assertion
+\begin{equation}\label{eq:strong}
+                       D(f)\ \ge\ 6q^2+qt-1 .
+\end{equation}
+Assume for contradiction that \eqref{eq:strong} fails.
+We first show that this forces
+\begin{equation}\label{eq:cut}
+                         f(K_{3q,q+t})=1 .
+\end{equation}
+
+Fix three blocks with common interior \(B_j\), and an independent set of
+\(q+t\) other vertices. Leave \(X_3\) and all pairs joining the other
+vertices to the core free. There are \(3q^2+3q(q+t)=6q^2+3qt\) free pairs.
+Let the three blocks translate independently and rotate cyclically,
+fixing every outside vertex. The translations form a normal subgroup of
+order \(q^3\) with cyclic quotient. There is one orbit on \(X_3\) and
+one orbit for each outside vertex's entire attachment to the core.
+Omitting even one attachment leaves an isolated vertex, forcing zero.
+
+Let \(Y_j\) consist of \(3B_j\) and all the attachments.
+Only two terms can contribute to the sum in \eqref{eq:orbit}, giving
+\[
+                  (-1)^{q+t}\bigl(f(Y_j)-f(Y_j\cup X_3)\bigr).
+\]
+The assumed depth is less than the free size. Lemma~\ref{lem:orbit}
+therefore forces the equality
+\[
+                  f(Y_j)=f(Y_j\cup X_3)\qquad(0\le j\le r).
+\]
+In \(Y_r\) each core vertex still misses the \(2q\) vertices in the other
+two blocks. In \(Y_r\cup X_3\) every core vertex is universal.
+Thus \eqref{eq:guards} gives \(f(Y_r\cup X_3)=1\), and the equality
+just established gives \(f(Y_r)=1\). For \(1\le j\le r\), the switch
+\eqref{eq:switch} preserves all attachments, whence
+\[
+                f(Y_j)\le f(Y_{j-1}\cup X_3)=f(Y_{j-1}).
+\]
+Descending to \(j=0\) proves \eqref{eq:cut}, since \(Y_0=K_{3q,q+t}\).
+
+\section{Thirteen restrictions on four blocks and a remainder}\label{sec:finite}
+Partition the vertices into \(A_0,A_1,A_2,A_3\) of size \(q\) and
+\(R=A_4\) of size \(t\). A \emph{slot} \(ij\) consists of all pairs
+between parts \(i,j\), or within part \(i\) if \(i=j\). A pattern
+\(h\) selects a subset of fifteen slots. We use the order
+\[
+ \underbrace{01\ \ 02\ \ 03\ \ 12\ \ 13\ \ 23}_{\text{cross}}
+ \quad
+ \underbrace{00\ \ 11\ \ 22\ \ 33}_{\text{interiors}}
+ \quad
+ \underbrace{04\ \ 14\ \ 24\ \ 34}_{\text{attachments}}
+ \quad
+ \underbrace{44}_{\text{in }R}.
+\]
+Write \(F(h)\) for \(f\) on the union of the chosen slots. We use three conditions.
+\begin{enumerate}
+\item \(F\) is increasing and invariant under permutations of the four
+core indices fixing \(4\).
+\item For \(i<4\), set \(D_i(i)=\{i,4\}\), \(D_i(4)=\{i\}\) and
+\(D_i(j)=\{j\}\) otherwise. Replace each present slot \(uv\) by all
+unordered slots \(ab\) with \(a\in D_i(u)\), \(b\in D_i(v)\), and
+take their union \(E_i(h)\). Then
+\begin{equation}\label{eq:exchange}
+                         F(h)\le F(E_i(h)).
+\end{equation}
+Swap \(R\) with \(t\) vertices of \(A_i\). A vertex of \(A_u\) lands in a part
+indexed by \(D_i(u)\), so every edge maps into \(E_i(h)\). This upper
+bound can add edges at \(t=q\). Slot \(44\) is redundant for \(t=1\).
+\item Let \(U\) be all slots meeting \(0\), including \(00\),
+and \(C\) the cut \(\{0,1,2\}\mid\{3,4\}\). Then
+\begin{equation}\label{eq:values}
+               F(U)=1,\qquad F(\overline U)=0,\qquad F(C)=1 .
+\end{equation}
+The complement uses all slots. Apply \eqref{eq:guards} for \(U,\overline U\) and \eqref{eq:cut} for \(C\).
+\end{enumerate}
+
+In Table~\ref{tab:rows}, \(\sigma\) is the identity \(I\) or the swap \(s=(0\ 1)\).
+It preserves the fixed values. Write \(h_1\) for the slots fixed present
+and \(\J\) for the orbits of free slots. Set
+\begin{equation}\label{eq:row}
+       L=\sum_{S\subseteq\J}(-1)^{|S|}
+                 F\left(h_1\cup\bigcup_{J\in S}J\right).
+\end{equation}
+
+\begin{table}[!htbp]
+\centering\small
+\newcommand{\pattern}[7]{#1 & \(#2\) & \texttt{#3} & \texttt{#4} &
+                               \texttt{#5} & \texttt{#6} & #7\\}
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+Row & \(\sigma\) & Cross & Interiors & To \(R\) & In \(R\) & \(|\J|\)\\
+\midrule
+\pattern{1}{s}{??????}{1110}{1110}{0}{4}
+\pattern{2}{s}{0?????}{??10}{1110}{0}{4}
+\pattern{3}{s}{0?????}{00??}{0011}{0}{5}
+\pattern{4}{s}{1?????}{??00}{1100}{0}{4}
+\pattern{5}{s}{1?????}{??00}{1101}{0}{4}
+\addlinespace[3pt]
+\pattern{6}{I}{??????}{0000}{0101}{0}{6}
+\pattern{7}{I}{??????}{0000}{0111}{0}{6}
+\pattern{8}{I}{??????}{1000}{1000}{0}{6}
+\pattern{9}{I}{??????}{1000}{1001}{0}{6}
+\pattern{10}{I}{??????}{1000}{1101}{0}{6}
+\pattern{11}{I}{??????}{1100}{1100}{0}{6}
+\addlinespace[3pt]
+\pattern{12}{I}{0?????}{00??}{0011}{0}{7}
+\pattern{13}{I}{1?????}{??00}{1100}{0}{7}
+\bottomrule
+\end{tabular}
+\caption{The thirteen restrictions. A \texttt{?} is free, \texttt{1} is present and \texttt{0} is absent.}\label{tab:rows}
+\end{table}
+
+For instance, row 2 has free orbits
+\(\{02,12\},\{03,13\},\{23\},\{00,11\}\).
+Its sixteen terms represent a test on \(5q^2+2\binom q2\) individual
+core pairs. Rows 3 and 12 have the same free and fixed slots but
+different orbit partitions, as do rows 4 and 13.
+
+\begin{lemma}[Finite comparison]\label{lem:finite}
+For every Boolean table \(F\) satisfying \textup{(i)--(iii)}, at least
+one row of Table~\ref{tab:rows} has \(L\ne0\).
+\end{lemma}
+
+\begin{proof}[Proof by exhaustion]
+We test whether all thirteen sums can vanish simultaneously. The
+functions \texttt{check\_patterns} and \texttt{solve} in \texttt{verify.py}
+implement the following calculation with integers.
+
+\emph{Types and implications.}
+Partition the \(2^{15}\) masks by the 24 core permutations, giving
+\(1{,}992\) types. For each representative draw an arrow to the type
+obtained by adding any single slot, and one for each exchange
+\eqref{eq:exchange}. Representatives suffice because relabelling the
+added slot or the exchanged part commutes with the corresponding
+operation. Take reflexive transitive closure. Write \(\uparrow j\) for
+the types reachable from \(j\) and \(\downarrow j\) for those reaching it.
+Assign a Boolean variable \(x_j\) to each type. A one forces ones on
+\(\uparrow j\), and a zero forces zeros on \(\downarrow j\).
+Closing \eqref{eq:values} gives 240 zeros and 324 ones without overlap.
+
+\emph{Equations.}
+Expand \eqref{eq:row} for each row and set it to zero. Among the 736
+signed terms, combine coefficients of equal types within each row and
+discard zero coefficients. There are 118 initially undecided types in
+the resulting equations. For one equation let \(a\) be the contribution
+from assigned variables, and \(c_j\) the coefficients of its unset
+variables. Every possible value of the left side lies in
+\[
+ [\ell,u]=\left[a+\sum_j\min(0,c_j),\
+                a+\sum_j\max(0,c_j)\right].
+\]
+Reject if \(0\notin[\ell,u]\). For a proposed value \(x_j=b\), test
+\[
+       -bc_j\ \in\ [\ell-\min(0,c_j),\,u-\max(0,c_j)] .
+\]
+Failure forces \(x_j=1-b\). The test removes \(j\)'s contribution
+before allowing the other unset variables to vary independently.
+This can only enlarge the set of attainable values. Close every forced
+assignment under the arrows, reject any conflict and repeat until stable.
+
+\emph{Branching.}
+If unfinished equations remain, choose a variable from an equation
+with the fewest unset terms. Explore both values, closing under the
+arrows each time. The choice among ties affects only the search order.
+A surviving branch with all equations finished would extend to a
+solution by setting all remaining variables to zero, since the ones
+are upward closed. The program would report failure in that case.
+The search visits 339 nodes with maximum branching depth 22. All 170
+leaves end in contradictions, proving the lemma.
+\end{proof}
+
+As a control, omitting any one equation gives a consistent system.
+For each omission the program constructs a Boolean table, checks
+(i)--(iii) and recomputes the sums by enumerating invariant choices of
+individual free slots. Exactly the omitted row has nonzero sum.
+These tables witness the necessity of each row in this finite system.
+They need not arise from graph properties.
+
+\section{From slot orbits to individual queries}\label{sec:realise}
+Under the assumed failure of \eqref{eq:strong}, the forced cut
+completes \eqref{eq:values}. Lemma~\ref{lem:finite} gives a row with
+\(L\ne0\). It has six free cross slots, or five free cross slots and
+two free interiors. We now realise its orbits on individual pairs.
+
+\subsection{The action on the core}\label{sec:action}
+Write \(q=p^a\) and identify each core block with \(\F_q\).
+These coordinates can be chosen afresh because every fixed core slot
+is complete or empty. Let \(P\) consist of the independent additive
+translations in the four blocks. Choose a generator \(g\) of
+\(\F_q^\times\) as in Appendix~\ref{app:fields}. For \(\sigma=I\) let
+\(h\) multiply by \(g\) in every block. For \(\sigma=s\) put
+\[
+ h(0,x)=(1,x),\qquad h(1,x)=(0,gx),\qquad
+ h(i,x)=(i,gx)\quad(i=2,3).
+\]
+All generators fix \(R\) pointwise. Conjugation by \(h\) permutes and
+scales the translations. Thus \(H=\langle P,h\rangle\) has a normal
+subgroup \(P\) of order \(q^4\) and cyclic quotient generated by \(hP\).
+
+Translations are transitive on pairs between any two specified blocks.
+In a fixed block \(h\) cycles through the nonzero differences, giving
+transitivity on internal pairs together with translations. In the
+swapped blocks \(h^2\) supplies the multiplier and \(h\) interchanges
+the blocks. The orbits on free core pairs are thus exactly the unions
+of slots in \(\J\). Each free interior contributes all \(\binom q2\)
+pairs, even at \(q=2\) where \(g=1\).
+
+\subsection{Freeing the attachments}\label{sec:attachments}
+Keep \(R\) independent. Each attachment orbit joins one \(v\in R\)
+to a \(\sigma\)-orbit of blocks, giving \(q\) or \(2q\) pairs.
+Let \(\A\) consist of the attachment orbits marked present. For
+\(B\subseteq\A\), let \(L(B)\) sum over the free core orbits as in
+\eqref{eq:row} with precisely the attachments in \(B\) present. Use
+\(f\) itself since vertices of \(R\) can now have different neighbourhoods.
+
+Since \(L(\A)=L\ne0\), choose an inclusion-minimal \(B\) with
+\(L(B)\ne0\). Every vertex of \(R\) must meet an orbit in \(B\),
+as an isolated vertex would make every summand zero by
+\eqref{eq:guards}. Each orbit meets just one such vertex. Thus \(B\)
+covers at least \(qt\) pairs.
+
+Free all pairs in these orbits and in the free core. Retain the row's
+fixed core choices and fix all other attachments absent, including
+\(\A\setminus B\). The group preserves the fixed answers. Summing first
+over the core gives the full orbit sum
+\[
+      \sum_{T\subseteq B}(-1)^{|T|}L(T)=(-1)^{|B|}L(B)\ne0 ,
+\]
+since every proper subset has zero sum. Lemma~\ref{lem:orbit} counts
+all the free pairs. In row 1 and rows 6--11 this gives at least
+\(6q^2+qt\) queries, contradicting the assumed failure of \eqref{eq:strong}.
+
+\paragraph{Why minimality matters.}
+For illustration, take \(q=2,\ t=1\). Accept a graph if it has a universal vertex or has
+no isolates and at least twelve edges. In row 2 the marked orbits
+\(a,b\) join the ninth vertex to \(A_0\cup A_1\) and \(A_2\), respectively.
+The sixteen core choices give
+\[
+ L(\varnothing)=0,\quad L(\{a\})=0,\quad L(\{b\})=1,\quad L(\{a,b\})=1.
+\]
+Freeing both gives \(0-0-1+1=0\). Freeing only \(b\) gives \(0-1=-1\).
+
+\subsection{Recovering the cost of two interiors}\label{sec:prefix}
+In rows 2--5, 12 and 13 the free size is at least
+\[
+                 5q^2+2\binom q2+qt=6q^2-q+qt.
+\]
+Answer the first \(q-1\) distinct queries absent. We show that at each
+prefix a relabelling places every queried pair in a fixed absent
+core slot.
+
+\paragraph{Rows 3, 4, 5, 12 and 13.}
+Two core interiors are fixed empty. Place the nontrivial components
+of the query graph inside them by the packing argument of
+Section~\ref{sec:blocks}.
+
+\paragraph{Row 2.}
+All pairs between \(A_0\) and \(A_1\) are fixed absent and \(A_3\)
+is fixed empty inside. Each nonbipartite component contains a cycle,
+so together these components have at most as many vertices as edges,
+at most \(q-1\). Place them in \(A_3\). Two-colour each remaining
+nontrivial component and put the colour classes in \(A_0,A_1\).
+Every vertex so placed meets an edge. On either side the sum of
+degrees is the total number of edges in these bipartite components.
+Thus at most \(q-1\) vertices need space on either side.
+
+In each case untouched vertices fill the spare positions. No free pair
+has been queried, so the prefix argument of Section~\ref{sec:orbit}
+gives depth at least
+\[
+                (q-1)+(6q^2-q+qt)=6q^2+qt-1 .
+\]
+This contradicts the depth assumption in the remaining rows and proves
+\eqref{eq:strong}. As \(t\ge1\), it implies \eqref{eq:bound} for the
+original order. Together with Section~\ref{sec:equal}, this proves the
+finite bound whenever \(4q\le n\le5q\).
+
+Table~\ref{tab:depth} summarises the query counts. The remainder \(t\)
+is measured at the stopping order of the reduction, so it may be smaller
+than \(n-4q\).
+
+\begin{table}[!ht]
+\centering\small
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stopping case & Free core & Attachments & Prefix & Depth at least\\
+\midrule
+\(t=0\) & \(6q^2\) & \(0\) & \(q-1\) & \(6q^2+q-1\)\\
+\(t>0\), rows 1, 6--11 & \(6q^2\) & \(\ge qt\) & \(0\) & \(6q^2+qt\)\\
+\(t>0\), rows 2--5, 12, 13 & \(6q^2-q\) & \(\ge qt\) & \(q-1\) & \(6q^2+qt-1\)\\
+\bottomrule
+\end{tabular}
+\caption{Disjoint sets of queries counted at order \(4q+t\).}\label{tab:depth}
+\end{table}
+
+\section{Covering every order}\label{sec:orders}
+\paragraph{The prime-power interval.}
+For \(n\ge125\) put \(y=\floor{n/5}\ge25\). Nagura's theorem~\cite{Nagura}
+gives a prime \(p\) with \(y<p<6y/5\) (use \(29\) at \(y=25\)).
+Consequently
+\[
+                 n/5<y+1\le p<6y/5\le6n/25<n/4 .
+\]
+Since \(q\) is maximal, \(4q\le n\le5q\) follows.
+Appendix~\ref{app:coverage} gives an elementary alternative for this
+step. Enumerating prime powers for \(8\le n<125\) leaves just
+\(11,26,27\) outside the interval.
+
+\paragraph{Prime-power orders.}
+For any prime power \(N\), the affine group of \(\F_N\) has a normal
+translation subgroup with cyclic quotient and a single orbit on pairs
+(Appendix~\ref{app:fields}). Lemma~\ref{lem:orbit} on all pairs gives
+the prime-power result of Kahn, Saks and Sturtevant~\cite{KSS}, since
+\(f(\varnothing)-f(K_N)=-1\). This gives full depths 55 and 351 at
+orders 11 and 27, respectively, exceeding the targets 25 and 154.
+
+\newpage
+\paragraph{Order 26.}
+Here \(q=5\) and the target is 154. If \eqref{eq:guards} fails, one
+reduction gives a nonconstant property of order 25 and hence depth 300.
+Otherwise split the vertices into two parts of size 13. Fix a clique
+in the first part. If two disjoint such cliques are rejected, fix the
+second clique as well. Independent cyclic translations have just one
+orbit of cross pairs. Its endpoint values are 0 and 1, giving depth
+at least \(13^2=169\).
+
+If the two disjoint cliques are accepted, leave the second interior
+and all cross pairs free. Act affinely on the second part, fixing the
+first pointwise. There is one orbit inside the second part and one
+attachment orbit for each vertex of the first. Taking any attachment
+orbit creates a universal vertex, so the two choices for the interior
+cancel in \eqref{eq:orbit}. With no attachments, the empty second part
+gives isolates and the full second clique gives acceptance. The sum
+is \(-1\), giving depth at least \(169+78=247\). This completes the
+proof of \eqref{eq:bound} for every \(n\ge8\).
+
+\paragraph{The asymptotic estimate.}
+The prime number theorem alone gives \(q/n\to1/4\), by considering
+primes in \([(1-\varepsilon)n/4,n/4]\) for each fixed
+\(0<\varepsilon<1\). For the stated rate, Baker, Harman and
+Pintz~\cite[Theorem~1]{BHP} give a prime in \([x-x^{0.525},x]\)
+for all sufficiently large real \(x\). Take \(x=n/4\). As every
+prime is a prime power, \(0\le x-q\le x^{0.525}\), whence
+\[
+          0\le 6(x^2-q^2)=6(x-q)(x+q)\le12x^{1.525}.
+\]
+Since \(0\le q-1\le x\), the finite guarantee differs from \(3n^2/8\)
+by \(O(n^{1.525})\). In particular,
+\(D(f)\ge 3n^2/8-O(n^{1.525})\) uniformly in \(f\).
+The size threshold in the prime-gap theorem affects only this
+asymptotic estimate. This proves Theorem~\ref{thm:main}.\hfill\(\square\)
+
+\section{Verification and reproducibility}\label{sec:verify}
+The only essential exhaustive search is Lemma~\ref{lem:finite}.
+The program \texttt{verify.py} contains Table~\ref{tab:rows} in the
+same slot order, with the leftmost slot in the least significant bit.
+It needs Python 3.8 or later and only the standard library. From the
+directory containing the program, run
+\begin{center}
+  \texttt{python3 -I -B verify.py}
+\end{center}
+The program constructs the equations from the slots, proves the
+contradiction and checks all thirteen single-row omissions. It also
+enumerates the 22 nonconstant increasing four-vertex tables, checks the
+shape and symmetry of the rows, and verifies the attachment example
+in Section~\ref{sec:attachments}, the exceptions below 125 and the
+finite arithmetic in Appendix~\ref{app:coverage}. It constructs
+the pair orbits of both actions of Section~\ref{sec:action} for
+\(q=2,3,4,5\) with \(t=1,q\), giving sixteen concrete tests.
+
+The text proves the general reductions, group actions, exchanges,
+choice of attachments and adaptive prefixes. The program does not
+enumerate graph properties at arbitrary orders. Both the paper and the
+code are included in \href{https://github.com/zxcipo753/deterministic-graph-evasiveness-three-eighths-lower-bound}{the project repository on GitHub} (version 1.0.0).
+
+\section*{Author contributions and AI disclosure}
+\begingroup
+\hyphenpenalty=10000
+Peiwei Wu and Qian Peng conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\par\endgroup
+
+\clearpage
+\appendix
+\section{The integer Euler characteristic of the orbit complex}\label{app:orbit}
+We give a direct proof of the instance of Miller's
+Theorem~4.11~\cite{Miller} used in Lemma~\ref{lem:orbit}. Suppose a
+finite group \(H\) preserves a complex \(K\) on \(W\), that \(K\)
+collapses to a point by the pairs in that lemma, and that
+\(P\triangleleft H\) is a \(p\)-group with \(H/P\) cyclic. Let \(K_H\)
+consist of the collections of \(H\)-orbits in \(W\) whose unions are
+faces of \(K\). We prove
+\[
+             \chi(K_H)=\sum_{\varnothing\ne I\in K_H}(-1)^{|I|-1}=1 .
+\]
+
+\paragraph{Chains.}
+Let \(S\) have as vertices the nonempty faces of \(K\), with simplices
+the strict chains of such faces. The group preserves the ordering by
+size, so it permutes the chain basis without orientation signs. Every
+simplex fixed as a set has all its vertices fixed. Use augmented chains
+over a field, with the empty simplex in degree \(-1\), boundary the
+alternating sum of deletions and each vertex mapping to the empty
+simplex. Acyclicity means that every cycle is a boundary.
+
+We recall two facts about a short exact sequence of chain complexes
+\(0\to A\to B\to C\to0\). If \(B\) is acyclic, taking the boundary of
+a lift gives \(H_i(C)\simeq H_{i-1}(A)\). Changing the lift changes
+its boundary by a boundary in \(A\), and adding a boundary to a cycle
+can be lifted by adding a boundary. A lift whose boundary is exact
+in \(A\) can be corrected to a cycle in \(B\), hence to a boundary.
+Every cycle in \(A\) bounds in \(B\), giving surjectivity. If instead
+\(C\) is acyclic, inclusion induces an isomorphism from the homology
+of \(A\) to that of \(B\). Subtract a lifted boundary to move a cycle
+into \(A\), and use the same operation on any chain bounding it in \(B\).
+
+\paragraph{Acyclicity of the subdivision.}
+A cone is acyclic. Adjoining the apex first to each oriented simplex,
+with zero output when the apex is already present, gives an operator
+\(s\) satisfying \(\partial s+s\partial=1\). The link of a vertex
+consists of the simplices disjoint from it that can be extended by it.
+Deleting a vertex with acyclic link preserves homology. Indeed, the
+chains modulo those after deletion are the augmented link chains
+shifted up one degree, by removing the vertex from each simplex
+containing it. Putting that vertex first changes the sign of the
+differential.
+
+For a collapse pair \(a\subset b\), with \(a\ne\varnothing\) and \(b\)
+its only strict coface, first delete vertex \(a\) of \(S\). Its link is
+a cone with apex \(b\). The link of \(b\) now consists of chains of
+nonempty proper subsets of \(b\) other than \(a\). Write
+\(b=a\cup\{v\}\). In this link delete subsets \(u\) missing \(v\) in
+decreasing order of size. Each such \(u\) has conical link with apex
+\(u\cup\{v\}\), a proper subset since \(u\ne a\). Every surviving
+strict superset contains \(v\), and every subset lies below that apex.
+What remains is a cone with minimum \(\{v\}\). The link of \(b\) is
+therefore acyclic, allowing deletion of \(b\) as well. Repeating along
+the collapse sequence leaves a point. This proves acyclicity of \(S\)
+without requiring equivariant collapses.
+
+\paragraph{Fixed simplices of the normal subgroup.}
+Work over \(\F_p\). For an element \(z\) of order \(p\) acting on an
+acyclic complex of the kind above, let \(C\) be its augmented chains,
+\(D\) the chains spanned by the fixed simplices and \(d=z-1\).
+The empty simplex belongs to \(D\). Since \(d^p=0\), each nonfixed
+basis orbit spans a copy of \(\F_p[d]/(d^p)\). Indeed the successive
+translates of one basis element give a basis, and changing from powers
+of \(z\) to powers of \(z-1\) is triangular with diagonal ones.
+For \(i=1,p-1\) it follows that
+\[
+                    \ker(d^i)=D\oplus d^{p-i}C .
+\]
+This is a direct sum of chain complexes, since fixed simplices have
+fixed faces and \(d\) commutes with boundary. Let \(b\) denote the sum
+of the augmented homology dimensions. Applying the first exact sequence
+fact to \(C\to d^i C\) with this kernel gives
+\[
+                  b(d^i C)=b(D)+b(d^{p-i}C).
+\]
+The two identities imply \(b(D)=0\) over the integers, including when
+\(p=2\). A nontrivial finite \(p\)-group has a central element of order
+\(p\), by counting conjugacy classes modulo \(p\) and taking a power.
+Take the fixed subcomplex of such an element, then apply induction to
+the quotient by the subgroup it generates. Thus \(S^P\) is acyclic over
+\(\F_p\), even if the action has a kernel.
+
+\paragraph{The cyclic quotient.}
+The integer boundary matrices of \(S^P\) have ranks over \(\mathbb Q\)
+at least as large as their ranks modulo \(p\), by nonvanishing minors.
+Consecutive ranks already sum to the chain dimension modulo \(p\) and
+cannot exceed it over \(\mathbb Q\). Thus the augmented rational chains
+are exact. Lift a generator of \(H/P\) to \(h\in H\).
+On an exact finite complex the alternating trace of \(h\) is zero.
+In each degree the trace is the sum of the traces on cycles in that
+degree and in the preceding degree, so the terms cancel.
+
+Here the trace counts fixed basis elements, including the empty simplex
+with sign \(-1\). The fixed nonempty chains are precisely the chains of
+nonempty \(H\)-invariant faces, which correspond by unions to chains
+of nonempty faces of \(K_H\). Let \(w(I)\) be the alternating contribution
+of chains with largest face \(I\). The singleton chain contributes one,
+and adjoining \(I\) to any shorter chain reverses its sign. Hence
+\[
+           w(I)=1-\sum_{\varnothing\ne J\subsetneq I}w(J)
+                =(-1)^{|I|-1}
+\]
+by induction and the binomial theorem. It follows that
+\(0=-1+\chi(K_H)\) over the integers, as required.
+
+\section{Finite fields and the affine action}\label{app:fields}
+Let \(q=p^a\) with \(a\ge1\). Split \(X^q-X\) over an extension of
+\(\F_p\) by successively adjoining roots via quotients by irreducible
+factors. Its derivative is \(-1\), so the \(q\) roots are distinct.
+They form a field, since in characteristic \(p\) the map \(x\mapsto x^q\)
+respects addition and multiplication and preserves inverses of nonzero
+elements.
+
+The exponent \(e\) of \(\F_q^\times\) is the least common multiple
+of the element orders. For each prime dividing \(e\) take a power
+of a suitable element with the full corresponding prime-power order.
+Their product has order \(e\) by commutativity and coprimality.
+All \(q-1\) elements are roots of \(X^e-1\), so \(q-1\le e\), whereas
+an element of order \(e\) gives \(e\le q-1\). Thus the multiplicative
+group is cyclic. For \(q=2\) its generator is \(1\).
+
+In the affine group \(x\mapsto ax+b\), \(a\ne0\), the translations
+are normal with this multiplicative group as quotient. Scaling the
+difference and then translating sends any ordered pair of distinct
+points to any other. There is consequently a single orbit on unordered
+pairs, as used in Section~\ref{sec:orders}.
+
+\clearpage
+\section{An elementary prime-power interval}\label{app:coverage}
+For \(n\ge125\) and \(x=n/4\) it suffices to find a prime power in
+\([4x/5,x]\). We give a proof independent of Nagura's theorem for
+this step of the finite bound.
+
+\paragraph{The initial interval.}
+For \(31\le x\le2^{18}\), take the last prime at most \(x\) in the
+following list, read across rows.
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}*{11}{r}@{}}
+\toprule
+31 & 37 & 43 & 53 & 61 & 73 & 89 & 109 & 131 & 163 & 199\\
+241 & 293 & 359 & 443 & 547 & 683 & 853 & 1063 & 1327 & 1657 & 2069\\
+2579 & 3221 & 4021 & 5023 & 6277 & 7841 & 9791 & 12227 & 15277 & 19087 & 23857\\
+29819 & 37273 & 46591 & 58237 & 72767 & 90947 & 113683 & 142099 & 177623 & 222023 & 277513\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each entry \(p_i\) has no divisor from 2 through \(\floor{\sqrt{p_i}}\),
+and consecutive entries satisfy \(4p_{i+1}\le5p_i\). Thus
+\(p_i\le x<p_{i+1}\) implies \(p_i>4x/5\). The program checks these
+facts by trial division and integer comparisons.
+
+\paragraph{Large arguments.}
+Use natural logarithms and put
+\[
+ \psi(y)=\sum_{p^a\le y}\log p,\qquad
+ L(y)=\log(\floor y!),\qquad
+ T(y)=L(y)-L(y/2)-L(y/3)-L(y/5)+L(y/30),
+\]
+where the sum is over primes \(p\) and \(a\ge1\).
+Counting multiples of \(p^a\) in a factorial shows that its coefficient
+of \(\log p\) in \(T(y)\), with \(m=\floor{y/p^a}\), is
+\[
+ m-\floor{m/2}-\floor{m/3}-\floor{m/5}+\floor{m/30}.
+\]
+This is periodic modulo 30. It is one on residues
+\(1,2,3,4,5,7,8,9,11,13,14,17,19,23,29\) and zero elsewhere.
+In particular all prime powers in \((y/6,y]\) have weight one. Hence
+\[
+                       \psi(y)-\psi(y/6)\le T(y)\le\psi(y).
+\]
+For \(y\ge1\), comparison of the logarithmic sum with the integral
+from \(1\) to \(\floor y\) gives
+\(\lvert L(y)-(y\log y-y)\rvert\le1+\log y\). Indeed, the sum exceeds
+that integral by between zero and \(\log\floor y\), and extending the
+integral to \(y\) costs at most \(\log y\). For \(0<y<1\) the error
+is at most one. Substitution for \(y\ge1\) yields
+\[
+ |T(y)-Ay|\le5(1+\log y),\qquad
+ A=\frac{14\log2+9\log3+5\log5}{30}>\frac12 ,
+\]
+where \(\log2>1/2\), \(\log3>\log2\) and \(\log5>2\log2\).
+Iterate \(\psi(y)\le T(y)+\psi(y/6)\) until the argument is below one.
+There are at most \(1+\log y\) terms. Summing the geometric series gives
+\[
+ Ay-5(1+\log y)\le\psi(y)\le\tfrac65 Ay+5(1+\log y)^2 .
+\]
+Consequently
+\[
+ \psi(x)-\psi(4x/5)\ge Ax/25-10(1+\log x)^2>0
+                   \qquad(x\ge2^{18}).
+\]
+Indeed \(2^{18}/50>10\cdot19^2\), \(\log2<1\), and
+\(x/(1+\log x)^2\) increases for \(x>e\). This gives the desired
+prime power and completes the alternative interval proof.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{11}
+\raggedright
+\setlength{\itemsep}{7pt plus 1pt}
+\bibitem{BHP}
+R.~C. Baker, G.~Harman and J.~Pintz.
+The difference between consecutive primes, II.
+\emph{Proceedings of the London Mathematical Society} (3)
+\textbf{83} (2001), 532--562. \doi{10.1112/plms/83.3.532}.
+
+\bibitem{Dugongue}
+Dugongue.
+\href{https://github.com/Dugongue/MathProofs/blob/main/EvasivenessBeyondHomomorphisms/Influence.md}{%
+\emph{Detecting evasiveness by the influence of a vertex block}}.
+\texttt{Dugongue/MathProofs}, GitHub research note, 2026.
+
+\bibitem{KSS}
+Jeff Kahn, Michael Saks and Dean Sturtevant.
+A topological approach to evasiveness.
+\emph{Combinatorica} \textbf{4} (1984), 297--306.
+\doi{10.1007/BF02579140}.
+
+\bibitem{Korneffel}
+Torsten Korneffel.
+\href{https://d-nb.info/984062386/34\#page=17}{%
+\emph{On Combinatorial Search Problems Which Involve Graphs}}.
+Doctoral dissertation, Aachen, 2007, \S\,2.1.3.
+\url{https://d-nb.info/984062386/34}.
+
+\bibitem{Miller}
+Carl A. Miller.
+Evasiveness of graph properties and topological fixed-point theorems.
+\emph{Foundations and Trends in Theoretical Computer Science}
+\textbf{7} (2013), 337--415. Theorems 2.1 and 4.11.
+\doi{10.1561/0400000055}. \arxiv{1306.0110}.
+
+\bibitem{Nagura}
+Jitsuro Nagura.
+On the interval containing at least one prime number.
+\emph{Proceedings of the Japan Academy} \textbf{28} (1952), 177--181.
+\doi{10.3792/pja/1195570997}.
+
+\bibitem{Naik}
+Vipul Naik.
+\emph{The restriction game: a framework for query-complexity lower bounds}.
+November 2026. \texttt{vipulnaik/ark-conjecture},
+\href{https://github.com/vipulnaik/ark-conjecture/blob/5466c808cfe8d2ab29a3527a11924e02f130e4b4/notes/restriction-game.md\#L104-L128}{\texttt{notes/restriction-game.md}},
+\S\S\,5.3--5.5. Git revision \texttt{5466c80}.
+
+\bibitem{RV}
+Ronald L. Rivest and Jean Vuillemin.
+On recognizing graph properties from adjacency matrices.
+\emph{Theoretical Computer Science} \textbf{3} (1976), 371--384.
+\doi{10.1016/0304-3975(76)90053-0}.
+
+\bibitem{ST}
+Robert Scheidweiler and Eberhard Triesch.
+A lower bound for the complexity of monotone graph properties.
+\emph{SIAM Journal on Discrete Mathematics} \textbf{27} (2013),
+257--265. \doi{10.1137/120888703}.
+
+\bibitem{SW}
+Xiaoming Sun and Chengu Wang.
+An \(\Omega(n^{3/2})\) randomized query lower bound for monotone
+graph properties. \arxiv{2612.06110}, 2026.
+
+\bibitem{WP}
+Peiwei Wu and Qian Peng.
+Fixed-point restrictions and homology obstructions for graph evasiveness
+on ten vertices and composite orders. Preprint, version 2.0.0, 2026.
+\doi{10.5281/zenodo.25068270}.
+\end{thebibliography}
+\end{document}

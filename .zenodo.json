@@ -1,0 +1,41 @@
+{
+  "title": "A three-eighths lower bound for monotone graph properties",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-28",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "type": "ContactPerson"
+    }
+  ],
+  "notes": "Qian Peng is the sole corresponding author (qianpeng@student.unimelb.edu.au).",
+  "description": "<p>Every nonconstant monotone graph property on n ≥ 8 vertices requires at least 6q<sup>2</sup> + q − 1 deterministic adjacency queries in the worst case, where q is the largest prime power at most n/4. The resulting uniform bound is D(f) ≥ 3n<sup>2</sup>/8 − O(n<sup>1.525</sup>), improving the general leading coefficient from 1/3 to 3/8.</p><p>The proof combines a four-block restriction, orbit sums and an exhaustive comparison of thirteen restrictions. The release includes the manuscript, its LaTeX source and a standalone Python verifier for the finite calculation. The full Aanderaa–Karp–Rosenberg conjecture is still open.</p>",
+  "keywords": [
+    "graph evasiveness",
+    "deterministic query complexity",
+    "monotone graph properties",
+    "decision trees",
+    "orbit complexes",
+    "computer-assisted proof"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/deterministic-graph-evasiveness-three-eighths-lower-bound",
+      "scheme": "url",
+      "relation": "isSupplementedBy"
+    }
+  ]
+}

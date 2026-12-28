@@ -1,0 +1,38 @@
+cff-version: "1.2.0"
+type: dataset
+title: "A three-eighths lower bound for monotone graph properties"
+version: "1.0.0"
+date-released: "2026-12-28"
+message: >-
+  Please cite Peiwei Wu and Qian Peng, A three-eighths lower bound for
+  monotone graph properties, version 1.0.0 (2026), when using the
+  manuscript, restriction table or verification program.
+authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: "qianpeng@student.unimelb.edu.au"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: "qianpeng@student.unimelb.edu.au"
+repository-code: "https://github.com/zxcipo753/deterministic-graph-evasiveness-three-eighths-lower-bound"
+abstract: >-
+  The manuscript proves that every nonconstant monotone graph property on
+  n >= 8 vertices has deterministic query complexity at least 6q^2 + q - 1,
+  where q is the largest prime power at most n/4. This yields a uniform
+  lower bound of 3n^2/8 - O(n^1.525). The dataset consists of thirteen
+  restrictions on fifteen graph slots, embedded in the manuscript and
+  the accompanying Python verifier. The program reconstructs the finite
+  comparison proof and checks the effect of dropping each restriction.
+keywords:
+  - graph evasiveness
+  - deterministic query complexity
+  - monotone graph properties
+  - decision trees
+  - orbit complexes
+  - computer-assisted proof
